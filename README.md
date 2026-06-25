@@ -1,0 +1,15 @@
+<img width="1536" height="1024" alt="ermm" src="https://github.com/user-attachments/assets/74013590-d51b-42b1-b86f-b962aecf40b8" />
+ERM: A Complete From-Scratch Implementation of "Evolving Retrieval Memory"
+This project is a fully working, didactic implementation of "RAG without Forgetting: Continual Query-Infused Key Memory" (Hu, Li, Ramakrishnan & Zhao, 2026) — a research paper proposing a fix for one of Retrieval-Augmented Generation (RAG)'s core weaknesses.
+The problem. RAG systems answer questions by first retrieving relevant documents, then generating an answer from them. The catch: user queries are often phrased very differently from the documents that actually contain the answer (e.g., a casual question vs. technical/academic phrasing), which causes retrieval to miss the right document. Prior fixes either expand the query at inference time (effective but wasteful — the LLM redoes the same work for every repeated or similar question, forever) or expand the document index offline (persistent but blind to real query patterns, causing noise and semantic drift).
+The solution — ERM. ERM bridges both approaches: it lets query-time expansions (like HyDE) earn their way into the permanent document index, but only when validated by actual task success. It does this through three coordinated mechanisms:
+
+Correctness-Gated Feedback Verifier — only accepts an expansion if it actually improved retrieval or generation correctness (not just "looks plausible").
+Selective Expansion Attribution — decomposes an accepted expansion into atomic units and attributes each one only to the specific documents it measurably helps, discarding the rest.
+Progressive Key Evolution — accumulates validated signal across batches of queries, using softmax-weighted scoring, capacity-bounded memory, and a saturation criterion, then permanently (but stably) updates document keys — with zero added cost at inference time afterward.
+
+The paper backs this with four convergence proofs (attribution scores converge, key sequences stabilize, greedy top-k selection is provably optimal, and the amortized cost vanishes as query volume grows under realistic Zipf-like usage patterns).
+What's in the notebook. A single, runnable Jupyter notebook (46 cells: 15 markdown explanations + 31 code cells) that implements every equation and mechanism literally — from the core data structures (KeyStore, Retriever, QueryExpander) through the full pipeline (ERMIndex) to executable numerical checks of all four theoretical proofs. It uses Sentence-Transformers locally for embeddings (where ERM's vector math actually happens) and the Groq API for the LLM-driven parts (query expansion, answer generation, correctness judging), with an offline-friendly mock fallback so it runs end-to-end with zero setup. It includes a synthetic benchmark corpus engineered with a deliberate query–document vocabulary gap, an optional real-data path (NFCorpus via BEIR), reproductions of the paper's key figures (adaptation-budget curve, latency comparison), and full smoke-tested execution (two real implementation bugs were found and fixed during testing).
+
+
+2+2=1
